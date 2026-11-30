@@ -74,3 +74,22 @@ body {
 
   .folio-intro > div { padding: 8px 10px; }
 }
+
+@font-face {
+  font-family: "Bencao Brush Kai";
+  src: url("assets/bencao-brush-kai.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+:root {
+  --serif: "Bencao Brush Kai", "Kaiti SC", STKaiti, KaiTi, "Noto Serif CJK SC", serif;
+}
+
+.brand, .folio-intro h2, .folio-seal, .console-name h1, #visor-name,
+.catalog-head h2, .card-name, .detail-text h2, .visor-plant-name,
+footer .footer-inner strong {
+  font-family: var(--serif);
+  font-weight: 400;
+}
