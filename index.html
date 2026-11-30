@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ede5d3">
+  <meta name="description" content="本草图鉴，收录常见中药材的像素标本与传统功效。">
+  <title>本草图鉴 · 本草手札</title>
+  <link rel="icon" href="assets/mark.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="antique.css">
+  <script defer src="herbs.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">跳到标本列表</a>
+  <header class="topbar">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" aria-label="本草图鉴首页"><span class="logo" aria-hidden="true"><img src="assets/mark.png" alt=""></span><span>本草图鉴<small>HERBARIUM</small></span></a>
+      <nav aria-label="主导航">
+        <a href="#catalog" id="browse" aria-current="page">图鉴</a>
+        <a href="#collection" id="saved"><span aria-hidden="true">◇</span> 我的收藏 <span class="nav-count" id="nav-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="folio-intro" aria-label="本草手札">
+      <div><p class="folio-eyebrow">山野入册 · 本草手札</p><h2>方寸之间，翻阅本草。</h2><p class="folio-caption">识一味药材，藏一页草木。</p></div>
+      <span class="folio-seal" aria-hidden="true">本草<br>拾遗</span>
+    </section>
+    <section class="console" aria-labelledby="console-title">
+      <div class="console-header">
+        <div class="console-name"><span class="power-light" aria-hidden="true"></span><h1 id="console-title">案头一味</h1></div><span class="folio-heading-note" aria-hidden="true">草木 · 物候 · 性用</span>
+      </div>
+      <div class="console-body">
+        <section class="display-frame" aria-label="像素标本屏幕">
+          <div class="display-glass specimen-screen" id="visor-screen">
+            <div class="screen-pulse" aria-hidden="true"></div>
+            <div class="screen-beam" aria-hidden="true"></div>
+            <span id="visor-code" class="visor-code">BC-001</span>
+            <img id="visor-image" class="specimen-image" src="assets/unified/material-v1-013.png" alt="一枝黄花像素示意图">
+            <span id="visor-plant-name" class="visor-plant-name" hidden></span>
+            <button class="preview-toggle" id="visor-preview" type="button" hidden><img alt=""><span></span></button>
+            <span id="visor-index" class="visor-index"></span>
+          </div>
+          <div class="device-controls">
+            <div class="step-buttons" aria-label="切换标本">
+              <button id="previous-herb" class="device-button prev" type="button" aria-label="上一味药材"></button>
+              <button id="next-herb" class="device-button next" type="button" aria-label="下一味药材"></button>
+            </div>
+          </div>
+        </section>
+        <section class="readout" aria-label="当前标本信息">
+          <div class="readout-head"><span id="visor-category"></span></div>
+          <div class="readout-data" aria-live="polite">
+            <h2 id="visor-name"></h2>
+            <div class="effect-panel"><span>功效</span><p id="visor-effect"></p></div>
+            <p id="visor-latin"></p>
+          </div>
+          <div class="readout-actions">
+            <button id="visor-detail" class="console-primary" type="button">查看详情</button>
+            <button id="visor-save" class="console-save" type="button" aria-pressed="false">
+              <span id="visor-save-text">收藏</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div>
+          <h2 id="catalog-title">药材标本</h2>
+          <p id="count" role="status" aria-live="polite"></p>
+        </div>
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">搜索药材</span>
+          <input id="search" type="search" placeholder="搜索药材、别名或拼音" autocomplete="off">
+        </label>
+      </div>
+      <div id="filters" class="filters" aria-label="药材分类"></div>
+      <div id="cards" class="cards"></div>
+      <button class="secondary load-more" id="load-more" type="button" hidden>继续浏览</button>
+      <div class="empty" id="empty" hidden>
+        <h3 id="empty-title"></h3><p id="empty-copy"></p>
+        <button class="secondary" id="reset" type="button">显示全部药材</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div><strong>本草图鉴</strong><p>功效为中医药传统术语，供科普查阅。</p></div>
+    </div>
+  </footer>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="detail-shell">
+      <div class="detail-top"><span id="detail-code"></span><button class="close secondary" type="button" aria-label="关闭详情" autofocus>×</button></div>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
+
