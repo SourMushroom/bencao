@@ -1,0 +1,66 @@
+name: Deploy Bencao herbarium
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore original sprite files when bootstrapping
+        shell: python
+        run: |
+          from pathlib import Path
+          import base64, hashlib, json, shutil
+          root = Path.cwd().resolve()
+          seed = root / '.bootstrap'
+          if seed.exists():
+              hashes = json.loads((seed / 'hashes.json').read_text())
+              files = sorted((seed / 'sprites').glob('*.b64'))
+              assert len(files) == len(hashes) == 753
+              target = root / 'assets' / 'unified'
+              target.mkdir(parents=True, exist_ok=True)
+              for source in files:
+                  name = source.stem
+                  assert name.endswith('.png') and '/' not in name and '\\' not in name
+                  data = base64.b64decode(source.read_text(), validate=True)
+                  assert hashlib.sha256(data).hexdigest() == hashes[name], name
+                  (target / name).write_bytes(data)
+              assert seed.resolve().parent == root
+              shutil.rmtree(seed)
+      - name: Keep original PNG files in the repository
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- assets/unified
+          if git ls-files --error-unmatch .bootstrap/hashes.json >/dev/null 2>&1; then
+            git add -A -- .bootstrap
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'Restore verified original sprite files'
+            git push
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
