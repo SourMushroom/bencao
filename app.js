@@ -34,6 +34,13 @@ const visorScreen = byId("visor-screen");
 const visorPreview = byId("visor-preview");
 const consolePanel = document.querySelector(".console");
 const screenFrames = new WeakMap();
+const revealObserver = !reduceMotion.matches && "IntersectionObserver" in window
+  ? new IntersectionObserver((entries, observer) => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.classList.add("is-revealed");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .06 }) : null;
 
 
 function imageFile(herb, plant = false) {
@@ -58,10 +65,10 @@ function pulseScreen(screen, image, direction, frame, scan) {
   image.decode().then(() => {
     if (!screen.isConnected || screenFrames.get(screen) !== frame || reduceMotion.matches) return;
     image.animate([
-      { opacity: .17, transform: "translateX(" + direction * 22 + "px) scale(.84)", clipPath: "inset(45% 0 45%)" },
-      { opacity: 1, transform: "translateX(0) scale(1.045)", clipPath: "inset(0)", offset: .68 },
-      { opacity: 1, transform: "translateX(0) scale(1)", clipPath: "inset(0)" }
-    ], { duration: 300, easing: "cubic-bezier(.22,.72,.25,1)" });
+      { opacity: 0, transform: "translate(" + direction * 16 + "px, 9px) scale(.94)" },
+      { opacity: 1, transform: "translate(0, -2px) scale(1.015)", offset: .72 },
+      { opacity: 1, transform: "translate(0, 0) scale(1)" }
+    ], { duration: 440, easing: "cubic-bezier(.22,.72,.25,1)" });
     if (!scan) return;
     beam.animate([
       { opacity: 0, transform: "translateY(0)" },
@@ -181,15 +188,29 @@ function card(herb, index) {
   const article = document.createElement("article");
   article.className = herb === herbs[visorIndex] ? "card is-in-visor" : "card";
   article.dataset.herb = herb.id;
+  article.style.setProperty("--reveal-delay", (index % 4) * 40 + "ms");
   article.style.setProperty("--tray", info.color);
   const main = document.createElement("button");
   main.className = "card-main";
   main.type = "button";
   main.setAttribute("aria-label", "查看" + herb.name + "详情");
-  main.innerHTML = '<span class="card-visual"><span class="code">' + labelCode(herb) +
+  main.innerHTML = '<span class="card-visual' + (herb.plant ? ' has-plant' : '') + '"><span class="code">' + labelCode(herb) +
     '</span><img src="' + (herb.image || "assets/" + herb.id + ".png") + '" alt="" loading="' + (index < 4 ? "eager" : "lazy") +
     '"></span><span class="card-label"><span class="card-meta"><span class="card-name">' + herb.name +
     '</span><span class="tag">' + info.label + '</span></span><span class="latin">' + herb.latin + '</span></span>';
+  if (herb.plant) {
+    const preview = document.createElement("span");
+    preview.className = "card-plant";
+    preview.title = "基原植物：" + herb.plant.name;
+    const image = document.createElement("img");
+    image.alt = herb.plant.name + "基原植物像素图";
+    image.loading = "lazy";
+    loadHerbImage(image, herb, true);
+    const label = document.createElement("span");
+    label.textContent = "基原植物";
+    preview.append(image, label);
+    main.querySelector(".card-visual").append(preview);
+  }
   main.addEventListener("click", () => {
     focusAfterDetail = herb.id;
     location.hash = "herb/" + herb.id;
@@ -232,7 +253,9 @@ function render() {
   (collectionMode ? byId("saved") : byId("browse")).setAttribute("aria-current", "page");
   for (const filter of filters.children) filter.setAttribute("aria-pressed", String(filter.dataset.category === category));
 
+  if (revealObserver) revealObserver.disconnect();
   list.replaceChildren(...matches.slice(0, visibleLimit).map(card));
+  if (revealObserver) for (const item of list.children) revealObserver.observe(item);
   byId("load-more").hidden = matches.length <= visibleLimit;
   byId("load-more").textContent = "继续浏览（还剩 " + Math.max(0, matches.length - visibleLimit) + " 味）";
   byId("empty").hidden = matches.length > 0;
@@ -248,6 +271,28 @@ function updateDetailSave() {
   button.setAttribute("aria-pressed", String(saved));
 }
 
+function specimenFigure(herb, plant = false) {
+  const figure = document.createElement("figure");
+  figure.className = "specimen-study";
+  const screen = document.createElement("div");
+  screen.className = "detail-visual specimen-screen";
+  screen.id = plant ? "detail-plant-screen" : "detail-screen";
+  screen.dataset.view = plant ? "plant" : "material";
+  const image = document.createElement("img");
+  image.className = "specimen-image";
+  image.alt = (plant ? herb.plant.name + "基原植物" : herb.name + "药材") + "像素图";
+  loadHerbImage(image, herb, plant);
+  screen.append(image);
+  const caption = document.createElement("figcaption");
+  const label = document.createElement("span");
+  label.textContent = plant ? "基原植物" : "药材";
+  const name = document.createElement("strong");
+  name.textContent = plant ? herb.plant.name : herb.name;
+  caption.append(label, name);
+  figure.append(screen, caption);
+  return figure;
+}
+
 function showDetail(herb) {
   openHerb = herb;
   if (herb !== herbs[visorIndex]) visorView = "material";
@@ -255,23 +300,14 @@ function showDetail(herb) {
   renderVisor();
   byId("detail-code").textContent = labelCode(herb) + " / 药材详情";
   const info = categories[herb.category];
-  byId("detail-body").innerHTML = '<div class="detail-media">' +
-    '<div id="detail-screen" class="detail-visual specimen-screen" style="--tray:' + info.color + '">' +
-    '<div class="screen-pulse" aria-hidden="true"></div><div class="screen-beam" aria-hidden="true"></div>' +
-    '<img class="specimen-image" alt=""><span class="visor-plant-name" hidden></span>' +
-    '<button class="preview-toggle" id="detail-preview" type="button" hidden><img alt=""><span></span></button></div></div>' +
+  byId("detail-body").innerHTML = '<div class="detail-media' + (herb.plant ? ' has-plant' : '') + '"></div>' +
     '<div class="detail-text"><span class="tag">' + info.label + '</span>' +
     '<h2 id="detail-title">' + herb.name + '</h2><span class="latin">' + herb.latin + '</span>' +
     '<dl><dt>功效</dt><dd>' + herb.effect + '</dd><dt>' + (herb.partLabel || '入药部位') + '</dt><dd>' + herb.part + '</dd></dl>' +
     '<button class="primary detail-save" id="detail-save" type="button"></button></div>';
-  const screen = byId("detail-screen");
-  const preview = byId("detail-preview");
-  showSpecimen(screen, preview, herb, visorView);
-  preview.addEventListener("click", () => {
-    visorView = visorView === "plant" ? "material" : "plant";
-    showSpecimen(screen, preview, herb, visorView, true);
-    renderVisor();
-  });
+  const media = byId("detail-body").querySelector(".detail-media");
+  media.append(specimenFigure(herb));
+  if (herb.plant) media.append(specimenFigure(herb, true));
   byId("detail-save").addEventListener("click", () => toggleCollection(herb));
   updateDetailSave();
   if (!dialog.open) dialog.showModal();

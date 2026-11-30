@@ -1,0 +1,29 @@
+/* Specimen pairs and a restrained, motion-aware paper atmosphere. */
+.folio-intro{animation:folio-arrive .7s both}.console{animation:folio-arrive .8s .08s both}.console-header,.console-body{position:relative;z-index:1}
+.folio-atmosphere{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
+.folio-atmosphere i{position:absolute;width:4px;height:4px;border-radius:50%;background:#f8e7ac;opacity:0;animation:paper-mote 9s ease-in-out infinite;left:9%;top:82%}
+.folio-atmosphere i:nth-child(2){left:46%;top:75%;animation-delay:2s;width:3px;height:3px}.folio-atmosphere i:nth-child(3){left:78%;top:84%;animation-delay:4s}.folio-atmosphere i:nth-child(4){left:94%;top:52%;animation-delay:6s;width:3px;height:3px}
+.folio-atmosphere b{position:absolute;left:2%;top:30%;width:24px;height:11px;background:#c6c8a85c;border-radius:0 90% 0 90%;transform:rotate(-35deg);animation:paper-leaf 18s ease-in-out infinite}.folio-atmosphere b:last-child{left:auto;right:1%;top:70%;animation-delay:-9s;transform:rotate(35deg);width:18px;height:8px}
+.display-glass::before{transition:box-shadow .6s,border-color .6s}.display-frame:hover .display-glass::before{border-color:#9aa97c80;box-shadow:inset 0 0 20px #b6bd7c12}
+.specimen-screen .screen-pulse{display:block;border:1px solid #9c89587d;background:radial-gradient(ellipse,#d9c89505 40%,#b7b88317 65%,transparent 70%);box-shadow:none;opacity:0}
+.card.is-revealed{animation:folio-arrive .48s var(--reveal-delay,0ms) both}.card-visual.has-plant>img{inset-inline:0 44px;width:72%;height:84%}
+.card-plant{position:absolute;right:9px;bottom:9px;z-index:2;width:59px;display:grid;justify-items:center;gap:1px;padding:3px 4px 5px;background:#fcf9edec;border:1px solid #c8ceb6;border-radius:10px;box-shadow:0 2px 5px #4d5c3410;transition:transform .25s,border-color .25s}
+.card-visual .card-plant img{position:static;inset:auto;margin:0;width:48px;height:48px;object-fit:contain;filter:none;image-rendering:pixelated}
+.card-plant>span{font:10px/1.3 system-ui,"Microsoft Yahei",sans-serif;color:#697956;white-space:nowrap;letter-spacing:.02em}
+@media(hover:hover){.card:hover .card-plant{transform:translateY(-3px) rotate(-3deg);border-color:#94a67c}.card:hover .card-visual>img{transform:translateY(-3px);transition:transform .3s}.console-primary:hover,.primary:hover{box-shadow:0 4px 12px #435d3e21}.folio-seal:hover{transform:rotate(-3deg) scale(1.03)}}
+.folio-seal{transition:transform .3s}.bookmark[aria-pressed="true"]{animation:seal-settle .3s ease-out}.card-main:active{opacity:.86}
+dialog{width:min(940px,calc(100% - 32px))}.detail-body{grid-template-columns:1.3fr 1fr;gap:25px;padding:24px;align-items:start}
+.detail-media{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;min-width:0}.detail-media.has-plant{grid-template-columns:repeat(2,minmax(0,1fr))}
+.specimen-study{min-width:0;margin:0;animation:study-arrive .5s ease-out both}.specimen-study:nth-child(2){animation-delay:.1s}
+.detail-media .detail-visual{height:245px;min-height:0;aspect-ratio:auto;background-color:#e9eddc;overflow:hidden;box-shadow:inset 0 0 24px #8d916414}
+.detail-media .detail-visual .specimen-image{inset:0;width:94%;height:90%;filter:drop-shadow(1px 4px 1px #4454321c)}
+.detail-media:not(.has-plant) .detail-visual{height:285px}.specimen-study figcaption{display:flex;flex-direction:column;gap:6px;padding:12px 4px 0;text-align:center}.specimen-study figcaption span{font-size:11px;letter-spacing:.16em;color:#8d8066}.specimen-study figcaption strong{font:600 16px/1.4 var(--serif);letter-spacing:.04em;color:#496044;overflow-wrap:anywhere}.detail-text{padding-top:3px}.detail-text h2{margin:9px 0}.detail-text dl{margin-top:20px}
+@keyframes folio-arrive{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes study-arrive{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes paper-mote{0%,100%{opacity:0;transform:translate(0,0)}25%{opacity:.34}70%{opacity:.22}90%{opacity:0;transform:translate(18px,-68px)}}
+@keyframes paper-leaf{0%,100%{opacity:.16;translate:0 0;rotate:0deg}50%{opacity:.3;translate:8px 28px;rotate:12deg}}
+@keyframes seal-settle{0%{scale:1.12}65%{scale:.96}100%{scale:1}}
+@media(max-width:900px){.detail-body{grid-template-columns:1.1fr 1fr;gap:18px;padding:19px}.detail-media .detail-visual{height:215px}.detail-media{gap:10px}}
+@media(max-width:640px){.card-visual.has-plant>img{inset-inline-end:31px;width:75%;height:82%}.card-plant{width:43px;right:5px;bottom:5px;border-radius:8px;padding:2px 2px 4px}.card-visual .card-plant img{width:36px;height:36px}.card-plant>span{font-size:9px;letter-spacing:0}.folio-atmosphere i:nth-child(n+3){display:none}.folio-atmosphere b{width:17px;height:8px}dialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px)}.detail-body{grid-template-columns:minmax(0,1fr);gap:20px;padding:14px}.detail-media{gap:11px}.detail-media .detail-visual{height:170px}.detail-media:not(.has-plant) .detail-visual{height:200px}.specimen-study figcaption{padding:9px 2px 0;gap:4px}.specimen-study figcaption strong{font-size:15px}.specimen-study figcaption span{font-size:10px}.detail-text{padding:0 3px 6px}.detail-text dl{margin-top:16px}.detail-text h2{font-size:29px}.detail-top{padding:7px 12px}.detail-top .close{height:42px;min-height:42px}}
+@media(max-width:360px){.detail-media .detail-visual{height:147px}.card-visual.has-plant>img{width:71%;inset-inline-end:28px}}
+@media(prefers-reduced-motion:reduce){.folio-intro,.console,.card.is-revealed,.specimen-study,.bookmark[aria-pressed="true"]{animation:none!important}.folio-atmosphere{display:none}.card-plant,.folio-seal,.display-glass::before{transition:none}.card:hover .card-plant,.card:hover .card-visual>img{transform:none}}
