@@ -66,10 +66,36 @@ body {
 
 @media (max-width: 640px), (pointer: coarse) {
   body {
-    background-image: linear-gradient(#f4eddf47, #f2ecdf66 59%, #f2ecdf 100%), url("assets/botanical-watercolor.webp");
-    background-position: center top, center top;
-    background-size: 100% clamp(700px, 130vw, 980px);
-    background-attachment: scroll;
+    position: relative;
+    isolation: isolate;
+    background: #f2ecdf;
+  }
+
+  body::before, body::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0;
+    width: 50%;
+    height: clamp(530px, 110vw, 650px);
+    pointer-events: none;
+    background-image: linear-gradient(#f2ecdf45 35%, #f2ecdf 100%), url("assets/botanical-watercolor-mobile.webp");
+    background-size: 100% 100%, auto 100%;
+    background-repeat: no-repeat;
+  }
+
+  body::before {
+    left: 0;
+    background-position: left top;
+    -webkit-mask-image: linear-gradient(to right, #000 24%, transparent 98%);
+    mask-image: linear-gradient(to right, #000 24%, transparent 98%);
+  }
+
+  body::after {
+    right: 0;
+    background-position: right top;
+    -webkit-mask-image: linear-gradient(to left, #000 24%, transparent 98%);
+    mask-image: linear-gradient(to left, #000 24%, transparent 98%);
   }
 
   .folio-intro > div { padding: 8px 10px; }
@@ -81,6 +107,28 @@ body {
   font-display: swap;
   font-style: normal;
   font-weight: 400;
+  unicode-range: U+0-3001, U+3003-4DFF, U+4E02-4E4A, U+4E4C-4EB9, U+4EBB-5018, U+501A-513E, U+5140-5164, U+5166-516A,
+    U+516D-518B, U+518D-53C1, U+53C3-53F5, U+53F7-5472, U+5474-56FD, U+56FF-5933, U+5935-5BF7, U+5BF9-5C70,
+    U+5C72-5DE4, U+5DE6-6026, U+6028-6210, U+6212-624A, U+624C-62FD, U+62FF-6535, U+6537-65B8, U+65BA-6727,
+    U+6729-672B, U+672E-674F, U+6751-679C, U+679E-6806, U+6808-6847, U+6849-725A, U+725C-7268, U+726A-7527,
+    U+7529-7683, U+7685-7FFA, U+7FFC-82B0, U+82B2-8333, U+8335, U+8337-8348, U+834A-836E, U+8370-85CE,
+    U+85D0-85E3, U+85E5-89D1, U+89D3-8BC5, U+8BC7-9056, U+9058-91CD, U+91CF-9273, U+9275-95F3, U+95F5-9604,
+    U+9606-9874, U+9876-9998, U+999A-9EC3, U+9EC5-FF0B, U+FF0D-10FFFF;
+}
+
+/* Small preloaded subset for the title, navigation headings and first specimens. */
+@font-face {
+  font-family: "Bencao Brush Kai";
+  src: url("assets/bencao-brush-kai-first.woff2") format("woff2");
+  font-display: block;
+  font-style: normal;
+  font-weight: 400;
+  unicode-range: U+3002, U+4E00, U+4E01, U+4E4B, U+4EBA, U+5019, U+513F, U+5165,
+    U+516B, U+516C, U+518C, U+53C2, U+53F6, U+5473, U+56FE, U+5934, U+5BF8, U+5C71,
+    U+5DE5, U+6027, U+6211, U+624B, U+62FE, U+6536, U+65B9, U+6728, U+672C, U+672D,
+    U+6750, U+679D, U+6807, U+6848, U+725B, U+7269, U+7528, U+7684, U+7FFB, U+82B1,
+    U+8334, U+8336, U+8349, U+836F, U+85CF, U+85E4, U+89D2, U+8BC6, U+9057, U+91CE,
+    U+9274, U+95F4, U+9605, U+9875, U+9999, U+9EC4, U+FF0C;
 }
 
 :root {
