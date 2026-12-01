@@ -2,112 +2,433 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ede5d3">
-  <meta name="description" content="本草图鉴，收录常见中药材的像素标本与传统功效。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141815" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="本草图鉴，收录常见中药材、基原植物与传统功效。">
   <title>本草图鉴 · 本草手札</title>
-  <link rel="preload" as="image" type="image/webp" href="assets/botanical-watercolor-mobile.webp" media="(max-width: 640px), (pointer: coarse)" fetchpriority="high">
-  <link rel="preload" as="image" type="image/webp" href="assets/botanical-watercolor.webp" media="(width > 640px) and (not (pointer: coarse))" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href="assets/bencao-brush-kai-first.woff2" crossorigin fetchpriority="high">
-  <link rel="icon" href="assets/mark.png">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="antique.css?v=20261130-3">
-  <link rel="stylesheet" href="specimens.css?v=20261130-6">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("bencao-theme");
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="icon" href="assets/bencao-bamboo-roll-favicon.png" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="styles.css?v=20261201-r4">
   <script defer src="herbs.js"></script>
-  <script defer src="app.js?v=20261130-3"></script>
+  <script defer src="formulas.js?v=20261201-r1"></script>
+  <script defer src="app.js?v=20261201-r2"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5h11a1 1 0 0 1 1 1v14.2a.6.6 0 0 1-.95.49L12 16.3l-5.55 3.89a.6.6 0 0 1-.95-.49V5.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-quiz" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4.5" width="4.5" height="4.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14.5" width="4.5" height="4.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.5 6.8H20M11.5 16.8H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-.9.9M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l.9-.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13.5 14.5-14-.4 9.6-6 14.5-14 14.5Zm0 0 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13.5 6.5 6.5h11l2.5 7v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 13.5h5l1.5 2h3l1.5-2h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5.2" cy="6.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.8" cy="7.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="18.2" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.2" cy="17.8" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7.8 9.8 10.3M17 8.8 14.2 10.7M8.1 16.7 10.4 14M16.5 16.4 14 13.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
   <a class="skip" href="#catalog">跳到标本列表</a>
-  <header class="topbar">
-    <div class="wrap header-inner">
-      <a class="brand" href="#" aria-label="本草图鉴首页"><span class="logo" aria-hidden="true"><img src="assets/mark.png" alt=""></span><span>本草图鉴<small>HERBARIUM</small></span></a>
-      <nav aria-label="主导航">
-        <a href="#catalog" id="browse" aria-current="page">图鉴</a>
-        <a href="#collection" id="saved"><span aria-hidden="true">◇</span> 我的收藏 <span class="nav-count" id="nav-count">0</span></a>
+  <div class="ambient" aria-hidden="true"><span class="ambient-art"></span><span class="ambient-grain"></span></div>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#" aria-label="本草图鉴首页">
+        <span class="brand-mark" aria-hidden="true"><img src="assets/bencao-bamboo-roll.webp" alt="" width="40" height="40"></span>
+        <span class="brand-text"><b>本草图鉴</b><small>HERBARIUM · 本草手札</small></span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <span class="nav-pill" aria-hidden="true"></span>
+        <a href="#catalog" id="browse">图鉴</a>
+        <a href="#formulas" id="formulas-nav">方谱<span class="nav-count is-muted" id="formulas-count">0</span></a>
+        <a href="#collection" id="saved">收藏<span class="nav-count" id="nav-count">0</span></a>
       </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="open-bench" type="button" aria-label="抓药案" title="互动抓药案"><svg><use href="#i-tray"/></svg><span class="icon-btn-label">抓药</span></button>
+        <button class="icon-btn" id="open-quiz" type="button" aria-label="识药小测" title="识药小测"><svg><use href="#i-quiz"/></svg><span class="icon-btn-label">识药</span></button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换夜读模式" title="切换日间 / 夜读"><svg class="i-moon"><use href="#i-moon"/></svg><svg class="i-sun"><use href="#i-sun"/></svg></button>
+      </div>
     </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   </header>
 
-  <main class="wrap">
-    <section class="folio-intro" aria-label="本草手札">
-      <div><p class="folio-eyebrow">山野入册 · 本草手札</p><h2>方寸之间，翻阅本草。</h2><p class="folio-caption">识一味药材，藏一页草木。</p></div>
-      <span class="folio-seal" aria-hidden="true">本草<br>拾遗</span>
-    </section>
-    <section class="console" aria-labelledby="console-title">
-      <div class="folio-atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
-      <div class="console-header">
-        <div class="console-name"><span class="power-light" aria-hidden="true"></span><h1 id="console-title">案头一味</h1></div><span class="folio-heading-note" aria-hidden="true">草木 · 物候 · 性用</span>
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>山野入册 · 本草手札</p>
+        <h1 class="hero-title" id="hero-title"><span>方寸之间，</span><span>翻阅本草。</span></h1>
+        <p class="hero-lead">识一味药材，藏一页草木。查阅常见中药材与基原植物的插图、传统功效和入药部位。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#catalog">开始浏览<svg><use href="#i-right"/></svg></a>
+          <button class="btn btn-ghost" id="hero-open-graph" type="button"><svg><use href="#i-graph"/></svg>经方星图</button>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>药材标本</dt><dd id="stat-herbs">0</dd></div>
+          <div><dt>基原植物</dt><dd id="stat-plants">0</dd></div>
+          <div><dt>药材分类</dt><dd id="stat-cats">0</dd></div>
+        </dl>
+        <span class="hero-seal" aria-hidden="true">本草<br>拾遗</span>
       </div>
-      <div class="console-body">
-        <section class="display-frame" aria-label="像素标本屏幕">
-          <div class="display-glass specimen-screen" id="visor-screen">
-            <div class="screen-pulse" aria-hidden="true"></div>
-            <div class="screen-beam" aria-hidden="true"></div>
-            <span id="visor-code" class="visor-code">BC-001</span>
-            <img id="visor-image" class="specimen-image" src="assets/unified/material-v1-013.png" alt="一枝黄花像素示意图">
-            <span id="visor-plant-name" class="visor-plant-name" hidden></span>
-            <button class="preview-toggle" id="visor-preview" type="button" hidden><img alt=""><span></span></button>
-            <span id="visor-index" class="visor-index"></span>
+
+      <section class="stage" id="stage" aria-label="案头一味" tabindex="-1">
+        <div class="stage-main">
+          <div class="stage-visual" id="stage-visual">
+            <div class="plate" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="stage-index" id="stage-index">001 / 563</span>
+            <div class="specimen-float"><img id="stage-image" class="specimen-img" alt="" draggable="false"></div>
+            <span class="specimen-shadow" aria-hidden="true"></span>
+            <span class="plant-name" id="stage-plant-name" hidden></span>
+            <button class="swap-thumb" id="stage-swap" type="button" hidden><img alt="" draggable="false"><span></span></button>
+            <button class="stage-arrow prev" id="stage-prev" type="button" aria-label="上一味药材"><svg><use href="#i-left"/></svg></button>
+            <button class="stage-arrow next" id="stage-next" type="button" aria-label="下一味药材"><svg><use href="#i-right"/></svg></button>
           </div>
-          <div class="device-controls">
-            <div class="step-buttons" aria-label="切换标本">
-              <button id="previous-herb" class="device-button prev" type="button" aria-label="上一味药材"></button>
-              <button id="next-herb" class="device-button next" type="button" aria-label="下一味药材"></button>
+          <div class="stage-info">
+            <div class="stage-meta"><span class="chip" id="stage-category"></span><span class="code" id="stage-code"></span></div>
+            <div class="stage-text" aria-live="polite">
+              <h2 class="stage-name" id="stage-name"></h2>
+              <p class="latin" id="stage-latin"></p>
+              <p class="label-sm">功效</p>
+              <ul class="effect-chips" id="stage-effects"></ul>
+            </div>
+            <div class="stage-actions">
+              <button class="btn btn-primary" id="stage-detail" type="button">查看详情</button>
+              <button class="btn btn-ghost save-btn" id="stage-save" type="button" aria-pressed="false"><svg><use href="#i-bookmark"/></svg><span>收藏</span></button>
             </div>
           </div>
-        </section>
-        <section class="readout" aria-label="当前标本信息">
-          <div class="readout-head"><span id="visor-category"></span></div>
-          <div class="readout-data" aria-live="polite">
-            <h2 id="visor-name"></h2>
-            <div class="effect-panel"><span>功效</span><p id="visor-effect"></p></div>
-            <p id="visor-latin"></p>
+        </div>
+        <div class="filmstrip" id="filmstrip" aria-label="附近的药材"></div>
+      </section>
+    </section>
+
+    <section class="catalog wrap" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span id="catalog-eyebrow">草木 · 物候 · 性用</span></p>
+          <h2 id="catalog-title">药材标本</h2>
+        </div>
+        <p class="count" id="count" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-row">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="visually-hidden">搜索药材</span>
+            <input id="search" type="search" placeholder="搜索药名、别名、拼音或功效" autocomplete="off" enterkeyhint="search">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+            <button class="search-clear" id="search-clear" type="button" aria-label="清空搜索" hidden><svg><use href="#i-close"/></svg></button>
+          </label>
+          <div class="toolbar-tools">
+            <label class="select">
+              <span class="visually-hidden">排序方式</span>
+              <select id="sort">
+                <option value="stroke">按笔画</option>
+                <option value="pinyin">按拼音</option>
+                <option value="category">按分类</option>
+              </select>
+            </label>
+            <div class="segmented" role="group" aria-label="视图切换">
+              <button type="button" data-layout="grid" aria-pressed="true" aria-label="卡片视图" title="卡片视图"><svg><use href="#i-grid"/></svg></button>
+              <button type="button" data-layout="list" aria-pressed="false" aria-label="列表视图" title="列表视图"><svg><use href="#i-list"/></svg></button>
+            </div>
           </div>
-          <div class="readout-actions">
-            <button id="visor-detail" class="console-primary" type="button">查看详情</button>
-            <button id="visor-save" class="console-save" type="button" aria-pressed="false">
-              <span id="visor-save-text">收藏</span>
-            </button>
-          </div>
-        </section>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="药材分类"></div>
+      </div>
+
+      <div class="effect-row" id="effect-row">
+        <span class="label-sm">常见功效</span>
+        <div class="effect-tags" id="effect-tags"></div>
+      </div>
+
+      <div id="cards" class="cards"></div>
+      <div class="sentinel" id="sentinel" aria-hidden="true"></div>
+      <div class="load-more-wrap">
+        <button class="btn btn-ghost" id="load-more" type="button" hidden>继续浏览</button>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <span class="empty-seal" aria-hidden="true">空</span>
+        <h3 id="empty-title"></h3>
+        <p id="empty-copy"></p>
+        <button class="btn btn-ghost" id="reset" type="button">显示全部药材</button>
       </div>
     </section>
 
-    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <section class="catalog formulas-section wrap" id="formulas" aria-labelledby="formulas-title" hidden>
       <div class="catalog-head">
         <div>
-          <h2 id="catalog-title">药材标本</h2>
-          <p id="count" role="status" aria-live="polite"></p>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>国家中医药管理局 · 古代经典名方关键信息表</p>
+          <h2 id="formulas-title">竹简方谱</h2>
         </div>
-        <label class="search">
-          <span class="search-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">搜索药材</span>
-          <input id="search" type="search" placeholder="搜索药材、别名或拼音" autocomplete="off">
-        </label>
+        <p class="count" id="f-count" role="status" aria-live="polite"></p>
       </div>
-      <div id="filters" class="filters" aria-label="药材分类"></div>
-      <div id="cards" class="cards"></div>
-      <button class="secondary load-more" id="load-more" type="button" hidden>继续浏览</button>
-      <div class="empty" id="empty" hidden>
-        <h3 id="empty-title"></h3><p id="empty-copy"></p>
-        <button class="secondary" id="reset" type="button">显示全部药材</button>
+
+      <div class="toolbar f-toolbar">
+        <div class="toolbar-row">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="visually-hidden">搜索经典名方</span>
+            <input id="f-search" type="search" placeholder="搜索方名、药材、出处典籍或功效" autocomplete="off" enterkeyhint="search">
+            <button class="search-clear" id="f-search-clear" type="button" aria-label="清空搜索" hidden><svg><use href="#i-close"/></svg></button>
+          </label>
+          <button class="btn btn-primary f-graph-btn" id="open-graph" type="button"><svg><use href="#i-graph"/></svg>经方星图</button>
+        </div>
+        <div class="filters" id="f-filters" role="group" aria-label="典籍出处"></div>
+      </div>
+
+      <div id="f-cards" class="formula-cards"></div>
+      <div class="empty" id="f-empty" hidden>
+        <span class="empty-seal" aria-hidden="true">空</span>
+        <h3>没找到匹配的经典名方</h3>
+        <p>试试其他方名、药材名、典籍出处或功效关键词。</p>
+        <button class="btn btn-ghost" id="f-reset" type="button">显示全部方剂</button>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="footer">
     <div class="wrap footer-inner">
-      <div><strong>本草图鉴</strong><p>功效为中医药传统术语，供科普查阅。</p></div>
+      <div class="footer-brand"><strong>本草图鉴</strong><p>功效为中医药传统术语，供科普查阅，不作诊疗依据。</p></div>
+      <p class="footer-keys"><kbd>/</kbd> 搜索　<kbd>←</kbd><kbd>→</kbd> 翻阅　<kbd>Esc</kbd> 关闭</p>
     </div>
   </footer>
 
-  <dialog id="detail" aria-labelledby="detail-title">
-    <div class="detail-shell">
-      <div class="detail-top"><span id="detail-code"></span><button class="close secondary" type="button" aria-label="关闭详情" autofocus>×</button></div>
-      <div id="detail-body" class="detail-body"></div>
+  <button class="to-top" id="to-top" type="button" aria-label="回到顶部">
+    <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="to-top-progress" id="to-top-progress" cx="24" cy="24" r="21"/></svg>
+    <svg class="to-top-icon"><use href="#i-up"/></svg>
+  </button>
+
+  <dialog id="detail" class="sheet" aria-labelledby="detail-title">
+    <div class="sheet-shell">
+      <header class="sheet-bar">
+        <span class="code" id="detail-code"></span>
+        <div class="sheet-bar-actions">
+          <button class="icon-btn sm" id="detail-prev" type="button" aria-label="上一味"><svg><use href="#i-left"/></svg></button>
+          <span class="detail-pos" id="detail-pos"></span>
+          <button class="icon-btn sm" id="detail-next" type="button" aria-label="下一味"><svg><use href="#i-right"/></svg></button>
+          <button class="icon-btn sm close" type="button" aria-label="关闭详情"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-scroll">
+        <div class="detail-body" id="detail-body">
+          <div class="detail-media">
+            <div class="detail-visual" id="detail-visual">
+              <div class="plate" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="specimen-float"><img id="detail-image" class="specimen-img" alt="" draggable="false"></div>
+              <span class="specimen-shadow" aria-hidden="true"></span>
+            </div>
+            <div class="segmented wide" id="detail-views" role="group" aria-label="图像切换">
+              <button type="button" data-view="material" aria-pressed="true">药材</button>
+              <button type="button" data-view="plant" aria-pressed="false">基原植物</button>
+            </div>
+          </div>
+          <div class="detail-text">
+            <div class="stage-meta"><span class="chip" id="detail-category"></span></div>
+            <h2 id="detail-title"></h2>
+            <p class="latin" id="detail-latin"></p>
+            <dl class="detail-facts">
+              <div><dt>功效</dt><dd><ul class="effect-chips clickable" id="detail-effects"></ul></dd></div>
+              <div><dt id="detail-part-label">入药部位</dt><dd id="detail-part"></dd></div>
+              <div id="detail-plant-row"><dt>基原植物</dt><dd id="detail-plant"></dd></div>
+              <div id="detail-alias-row"><dt>别名</dt><dd id="detail-aliases"></dd></div>
+            </dl>
+            <div class="detail-actions">
+              <button class="btn btn-primary save-btn" id="detail-save" type="button" aria-pressed="false"><svg><use href="#i-bookmark"/></svg><span>收藏标本</span></button>
+              <button class="btn btn-ghost" id="detail-share" type="button"><svg><use href="#i-link"/></svg>复制链接</button>
+            </div>
+          </div>
+        </div>
+        <section class="related" id="herb-formulas-wrap" aria-labelledby="herb-formulas-title" hidden>
+          <h3 id="herb-formulas-title">见于经典名方</h3>
+          <div class="herb-formula-pills" id="herb-formulas"></div>
+        </section>
+        <section class="related" aria-labelledby="related-title">
+          <h3 id="related-title">功效相近</h3>
+          <div class="related-list" id="related"></div>
+        </section>
+      </div>
     </div>
   </dialog>
-  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog id="formula-detail" class="sheet formula-sheet" aria-labelledby="fd-title">
+    <div class="sheet-shell">
+      <header class="sheet-bar">
+        <span class="code" id="fd-code"></span>
+        <div class="sheet-bar-actions">
+          <button class="icon-btn sm" id="fd-prev" type="button" aria-label="上一首方剂"><svg><use href="#i-left"/></svg></button>
+          <span class="detail-pos" id="fd-pos"></span>
+          <button class="icon-btn sm" id="fd-next" type="button" aria-label="下一首方剂"><svg><use href="#i-right"/></svg></button>
+          <button class="icon-btn sm close" type="button" aria-label="关闭方剂详情"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-scroll fd-scroll">
+        <div class="fd-head">
+          <div class="fd-title-row">
+            <h2 id="fd-title"></h2>
+            <span class="fd-seal" aria-hidden="true">经方</span>
+          </div>
+          <p class="fd-source" id="fd-source"></p>
+          <span class="fd-batch" id="fd-batch"></span>
+        </div>
+        <div class="fd-scroll-stage">
+          <div class="bamboo-scroll is-full" id="fd-slips" aria-label="竹简方剂组成"></div>
+        </div>
+        <dl class="detail-facts fd-facts">
+          <div><dt>功效</dt><dd id="fd-effect"></dd></div>
+          <div id="fd-ind-row"><dt>主治</dt><dd id="fd-indication"></dd></div>
+          <div id="fd-orig-row"><dt>古籍原文</dt><dd class="fd-origin" id="fd-origin"></dd></div>
+        </dl>
+        <p class="fd-disclaimer">严格依据国家中医药管理局正式发布的《古代经典名方关键信息表》原件收录，不含临床剂量，仅供传统中医药科普查阅。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="ingredient-detail" class="sheet ingredient-sheet" aria-labelledby="ingredient-title">
+    <div class="sheet-shell">
+      <header class="sheet-bar">
+        <span class="code" id="ingredient-formula"></span>
+        <button class="icon-btn sm close" type="button" aria-label="返回方剂详情"><svg><use href="#i-close"/></svg></button>
+      </header>
+      <div class="sheet-scroll ingredient-scroll">
+        <h2 id="ingredient-title"></h2>
+        <div id="ingredient-visual" class="ingredient-visual"></div>
+        <dl class="detail-facts" id="ingredient-facts" hidden>
+          <div><dt>方中规格</dt><dd id="ingredient-spec"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="quiz" class="sheet quiz" aria-labelledby="quiz-title">
+    <div class="sheet-shell">
+      <header class="sheet-bar">
+        <span class="quiz-title" id="quiz-title"><svg><use href="#i-quiz"/></svg>识药小测</span>
+        <div class="sheet-bar-actions">
+          <span class="quiz-score" id="quiz-score"></span>
+          <button class="icon-btn sm close" type="button" aria-label="关闭小测"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-scroll quiz-body">
+        <div class="quiz-visual" id="quiz-visual">
+          <div class="plate" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="specimen-float"><img id="quiz-image" class="specimen-img" alt="待识别的药材" draggable="false"></div>
+          <span class="specimen-shadow" aria-hidden="true"></span>
+          <span class="quiz-hint" id="quiz-hint"></span>
+        </div>
+        <p class="quiz-question">这是哪一味药材？</p>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-foot">
+          <p class="quiz-feedback" id="quiz-feedback" role="status" aria-live="polite"></p>
+          <div class="quiz-foot-actions">
+            <button class="btn btn-ghost" id="quiz-learn" type="button" hidden>看看详情</button>
+            <button class="btn btn-primary" id="quiz-next" type="button">跳过</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="bench" class="sheet bench-sheet" aria-labelledby="bench-title">
+    <div class="sheet-shell">
+      <header class="sheet-bar">
+        <span class="quiz-title" id="bench-title"><svg><use href="#i-tray"/></svg>互动抓药案</span>
+        <div class="sheet-bar-actions">
+          <button class="btn btn-ghost bench-clear-btn" id="bench-clear" type="button" hidden>清空药盘</button>
+          <button class="icon-btn sm close" type="button" aria-label="关闭抓药案"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="sheet-scroll bench-body">
+        <div class="bench-tray-wrap">
+          <div class="bench-tray-head">
+            <span class="label-sm">当前药盘（点击竹简可撤回）</span>
+            <span class="code" id="bench-count">0 味</span>
+          </div>
+          <div class="bamboo-scroll is-bench" id="bench-tray">
+            <p class="bench-empty-tip">从下方药斗中点选药材，逐味落入竹简药盘，实时校验十八反十九畏并匹配官方经典名方。</p>
+          </div>
+        </div>
+
+        <div class="bench-alert" id="bench-alert" hidden role="alert"></div>
+
+        <section class="bench-matches" id="bench-matches-wrap" hidden>
+          <div class="bench-tray-head">
+            <span class="label-sm">匹配官方经典名方（国家中医药管理局《关键信息表》）</span>
+          </div>
+          <div class="bench-match-list" id="bench-matches"></div>
+        </section>
+
+        <section class="bench-drawer">
+          <div class="bench-drawer-bar">
+            <label class="search">
+              <svg aria-hidden="true"><use href="#i-search"/></svg>
+              <span class="visually-hidden">搜索药斗药材</span>
+              <input id="bench-search" type="search" placeholder="输入药名或拼音抓药（如：甘草、桂枝、白芍、人参）" autocomplete="off">
+            </label>
+          </div>
+          <div class="bench-picker" id="bench-picker"></div>
+        </section>
+        <p class="fd-disclaimer">配伍禁忌依据《中国药典》十八反、十九畏；匹配方剂严格来源于国家中医药管理局《古代经典名方关键信息表》，仅供科普互动，不作诊疗依据。</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="graph-dialog" class="sheet graph-sheet" aria-labelledby="graph-title">
+    <div class="sheet-shell graph-shell">
+      <header class="sheet-bar graph-bar">
+        <span class="quiz-title" id="graph-title"><svg><use href="#i-graph"/></svg>经方关系星图</span>
+        <div class="graph-search-wrap">
+          <label class="search graph-search">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <span class="visually-hidden">定位药材或经方</span>
+            <input id="graph-search" type="search" placeholder="定位星点（如：甘草、桂枝汤）" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="graph-suggest" aria-expanded="false">
+          </label>
+          <ul class="graph-suggest" id="graph-suggest" role="listbox" aria-label="匹配的药材与经方" hidden></ul>
+        </div>
+        <div class="sheet-bar-actions">
+          <button class="icon-btn sm" id="graph-zoom-in" type="button" aria-label="放大" title="放大">+</button>
+          <button class="icon-btn sm" id="graph-zoom-out" type="button" aria-label="缩小" title="缩小">−</button>
+          <button class="btn btn-ghost bench-clear-btn" id="graph-reset" type="button">复位</button>
+          <button class="icon-btn sm close" type="button" aria-label="关闭经方星图"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="graph-subbar">
+        <div class="filters graph-filters" id="graph-filters" role="group" aria-label="筛选星图"></div>
+        <div class="graph-controls">
+          <div class="segmented" id="graph-group" role="group" aria-label="星点分组">
+            <button type="button" data-group="dyn" aria-pressed="true">按朝代</button>
+            <button type="button" data-group="book" aria-pressed="false">按典籍</button>
+          </div>
+        </div>
+      </div>
+      <div class="graph-stage" id="graph-stage">
+        <canvas id="graph-canvas"></canvas>
+        <p class="graph-tip" id="graph-tip">拖拽平移 · 滚轮或双指缩放 · 点击星点聚焦 · 双击直达详情</p>
+        <aside class="graph-hud" id="graph-hud" hidden></aside>
+        <div class="graph-foot" aria-hidden="true">
+          <span><i class="lg-herb"></i>核心药材</span>
+          <span><i class="lg-formula"></i>官方经方</span>
+          <span class="gf-stats" id="graph-stats"></span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
-
