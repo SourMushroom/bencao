@@ -547,6 +547,7 @@ function showDetail(h, { dir = 0 } = {}) {
   const aliases = (h.aliases || []).filter(Boolean);
   $("detail-alias-row").hidden = aliases.length === 0;
   $("detail-aliases").textContent = aliases.join("、");
+  renderDetailOrigin(h);
   syncSave($("detail-save"), collection.has(h.id), "收藏标本", "已收藏");
   renderHerbFormulas(h);
   renderRelated(h);
@@ -2304,6 +2305,433 @@ graphCanvas.addEventListener("wheel", (e) => {
 }, { passive: false });
 new ResizeObserver(() => { if (graphDialog.open) resizeGraphCanvas(); }).observe(graphStage);
 new MutationObserver(() => { graph.dirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+/* =========================================================
+   China Herbal Origin & DaoDi Atlas (Offline Vector Map)
+   ========================================================= */
+const MAP_DATA = window.CHINA_MAP_DATA;
+const mapDialog = $("map-dialog");
+const mapSvg = $("map-svg");
+const mapZoneBar = $("map-zone-bar");
+const mapZoneBanner = $("map-zone-banner");
+const mapTooltip = $("map-tooltip");
+const mapLegend = $("map-legend");
+const mapHerbList = $("map-herb-list");
+const mapSearchInput = $("map-search");
+const mapOfficialCb = $("map-official-only");
+const mapResetSelBtn = $("map-reset-sel");
+
+const mapState = {
+  mode: "zone",        // "zone" | "heat"
+  officialOnly: false,
+  activeZone: null,    // zone id or null
+  activeProv: null,    // short province name or null
+  query: "",
+  built: false
+};
+
+const zoneById = new Map((MAP_DATA?.zones || []).map((z) => [z.id, z]));
+const provByName = new Map((MAP_DATA?.provinces || []).map((p) => [p.name, p]));
+const herbsWithOrigin = herbs.filter((h) => h.origin && Array.isArray(h.origin.provinces) && h.origin.provinces.length);
+
+function getMapPool() {
+  return mapState.officialOnly
+    ? herbsWithOrigin.filter((h) => h.origin.official)
+    : herbsWithOrigin;
+}
+
+function renderDetailOrigin(h) {
+  const row = $("detail-origin-row");
+  const box = $("detail-origin");
+  if (!row || !box) return;
+  if (!h.origin || !h.origin.provinces?.length) {
+    row.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  row.hidden = false;
+  const provBtns = h.origin.provinces.map((pn) => {
+    const pv = provByName.get(pn);
+    const zc = pv ? (zoneById.get(pv.zone)?.color || "#3d6b59") : "#3d6b59";
+    return '<button class="origin-prov-btn" type="button" data-jump-prov="' + escapeHTML(pn) + '" style="--zc:' + zc + '">' + escapeHTML(pn) + "</button>";
+  }).join("");
+  box.innerHTML =
+    '<div class="origin-wrap">' +
+      '<div class="origin-head">' +
+        (h.origin.daodi ? '<span class="origin-daodi">' + escapeHTML(h.origin.daodi) + "</span>" : "") +
+
+      "</div>" +
+      '<div class="origin-provs">' + provBtns + "</div>" +
+      '<span class="origin-src">依据：' + escapeHTML(h.origin.source || "传统本草产区") + "</span>" +
+    "</div>";
+}
+
+$("detail-origin")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-jump-prov]");
+  if (!btn) return;
+  const provName = btn.dataset.jumpProv;
+  closeSheet(detail);
+  openMapDialog({ prov: provName });
+});
+
+function buildChinaMapSvg() {
+  if (mapState.built || !MAP_DATA || !mapSvg) return;
+  const NS = "http://www.w3.org/2000/svg";
+  mapSvg.innerHTML = "";
+
+  const gProvs = document.createElementNS(NS, "g");
+  gProvs.setAttribute("id", "map-g-provs");
+  const gLabels = document.createElementNS(NS, "g");
+  gLabels.setAttribute("id", "map-g-labels");
+
+  for (const pv of MAP_DATA.provinces) {
+    if (!pv.d) continue;
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", pv.d);
+    path.setAttribute("class", "map-prov");
+    path.dataset.prov = pv.name;
+    path.dataset.zone = pv.zone;
+    path.setAttribute("tabindex", "0");
+    path.setAttribute("role", "button");
+    path.setAttribute("aria-label", pv.fullName);
+    gProvs.append(path);
+
+    const txt = document.createElementNS(NS, "text");
+    txt.setAttribute("x", pv.lx);
+    txt.setAttribute("y", pv.ly);
+    txt.setAttribute("class", "map-label");
+    txt.dataset.prov = pv.name;
+    txt.dataset.zone = pv.zone;
+    txt.textContent = pv.name;
+    gLabels.append(txt);
+  }
+
+  // Official South China Sea Inset Box (南海诸岛)
+  const ins = MAP_DATA.inset;
+  const gInset = document.createElementNS(NS, "g");
+  gInset.setAttribute("class", "map-inset-group");
+
+  const clip = document.createElementNS(NS, "clipPath");
+  clip.setAttribute("id", "map-inset-clip");
+  const clipRect = document.createElementNS(NS, "rect");
+  clipRect.setAttribute("x", ins.x + 2);
+  clipRect.setAttribute("y", ins.y + 2);
+  clipRect.setAttribute("width", ins.w - 4);
+  clipRect.setAttribute("height", ins.h - 4);
+  clipRect.setAttribute("rx", "4");
+  clip.append(clipRect);
+  const defs = document.createElementNS(NS, "defs");
+  defs.append(clip);
+  mapSvg.append(defs);
+
+  const frame = document.createElementNS(NS, "rect");
+  frame.setAttribute("x", ins.x); frame.setAttribute("y", ins.y);
+  frame.setAttribute("width", ins.w); frame.setAttribute("height", ins.h);
+  frame.setAttribute("class", "map-inset-frame");
+  gInset.append(frame);
+
+  const inner = document.createElementNS(NS, "rect");
+  inner.setAttribute("x", ins.x + 3); inner.setAttribute("y", ins.y + 3);
+  inner.setAttribute("width", ins.w - 6); inner.setAttribute("height", ins.h - 6);
+  inner.setAttribute("class", "map-inset-inner");
+  gInset.append(inner);
+
+  const gClipped = document.createElementNS(NS, "g");
+  gClipped.setAttribute("clip-path", "url(#map-inset-clip)");
+  for (const item of MAP_DATA.insetPaths) {
+    const pth = document.createElementNS(NS, "path");
+    pth.setAttribute("d", item.d);
+    pth.setAttribute("class", item.type === "dash" ? "map-inset-dash" : "map-inset-land");
+    gClipped.append(pth);
+  }
+  gInset.append(gClipped);
+
+  const title = document.createElementNS(NS, "text");
+  title.setAttribute("x", ins.x + ins.w / 2);
+  title.setAttribute("y", ins.y + ins.h - 10);
+  title.setAttribute("class", "map-inset-title");
+  title.textContent = "南海诸岛";
+  gInset.append(title);
+
+  mapSvg.append(gProvs, gLabels, gInset);
+  mapState.built = true;
+}
+
+function heatFill(count, maxCount) {
+  const isDark = document.documentElement.dataset.theme === "dark";
+  if (count <= 0) return isDark ? "#232a25" : "#eae4d8";
+  const t = Math.pow(count / Math.max(1, maxCount), 0.62);
+  if (isDark) {
+    const h = 152, s = Math.round(22 + t * 28), l = Math.round(19 + t * 34);
+    return "hsl(" + h + " " + s + "% " + l + "%)";
+  }
+  const h = 152, s = Math.round(18 + t * 26), l = Math.round(87 - t * 50);
+  return "hsl(" + h + " " + s + "% " + l + "%)";
+}
+
+function zoneFill(zoneId, hasHerbs) {
+  const isDark = document.documentElement.dataset.theme === "dark";
+  if (!hasHerbs) return isDark ? "#232a25" : "#e8e2d6";
+  const z = zoneById.get(zoneId);
+  const base = z ? z.color : "#3d6b59";
+  return isDark
+    ? "color-mix(in srgb, " + base + " 64%, #1a211c)"
+    : "color-mix(in srgb, " + base + " 56%, #f4efe4)";
+}
+
+function renderMapZoneBar(pool) {
+  if (!MAP_DATA || !mapZoneBar) return;
+  const counts = {};
+  for (const h of pool) {
+    for (const zid of h.origin.zones) counts[zid] = (counts[zid] || 0) + 1;
+  }
+  const allBtn =
+    '<button class="map-zone-pill' + (!mapState.activeZone && !mapState.activeProv ? " is-active" : "") + '" type="button" data-zone="">' +
+    '<span>全部产区</span><span class="map-zone-cnt">' + pool.length + "</span></button>";
+  const zoneBtns = MAP_DATA.zones.map((z) => {
+    const active = mapState.activeZone === z.id && !mapState.activeProv;
+    return '<button class="map-zone-pill' + (active ? " is-active" : "") + '" type="button" data-zone="' + z.id + '" style="--zc:' + z.color + '">' +
+      '<span class="map-zone-dot" aria-hidden="true"></span>' +
+      "<span>" + escapeHTML(z.name) + '</span><span class="map-zone-cnt">' + (counts[z.id] || 0) + "</span></button>";
+  }).join("");
+  mapZoneBar.innerHTML = allBtn + zoneBtns;
+}
+
+function renderMapAll() {
+  if (!MAP_DATA || !mapState.built) return;
+  const pool = getMapPool();
+  const provCounts = {};
+  const provOfficial = {};
+  const provSamples = {};
+  let maxCount = 1;
+
+  for (const h of pool) {
+    for (const pn of h.origin.provinces) {
+      provCounts[pn] = (provCounts[pn] || 0) + 1;
+      if (h.origin.official) provOfficial[pn] = (provOfficial[pn] || 0) + 1;
+      if (!provSamples[pn]) provSamples[pn] = [];
+      if (provSamples[pn].length < 4) provSamples[pn].push(h.name);
+      if (provCounts[pn] > maxCount) maxCount = provCounts[pn];
+    }
+  }
+
+  // Update subtitle
+  $("map-sub").textContent = "34 省级行政区 · 收录 " + herbsWithOrigin.length + " 味本草产区";
+
+  // Update zone pills
+  renderMapZoneBar(pool);
+
+  // Update SVG province fills & highlight states
+  const hasFilter = !!(mapState.activeZone || mapState.activeProv);
+  mapSvg.querySelectorAll(".map-prov").forEach((el) => {
+    const pn = el.dataset.prov;
+    const zid = el.dataset.zone;
+    const cnt = provCounts[pn] || 0;
+    const fill = zoneFill(zid, cnt > 0);
+    el.style.setProperty("--zfill", fill);
+    el.style.removeProperty("fill");
+
+    const isProvMatch = mapState.activeProv === pn;
+    const isZoneMatch = !mapState.activeProv && mapState.activeZone === zid;
+    const dim = hasFilter && !isProvMatch && !isZoneMatch;
+    el.classList.toggle("is-active", isProvMatch);
+    el.classList.toggle("is-zone-hl", isZoneMatch);
+    el.classList.toggle("is-dim", dim);
+    el.dataset.cnt = String(cnt);
+    el.dataset.off = String(provOfficial[pn] || 0);
+    el.dataset.samples = (provSamples[pn] || []).join("、");
+  });
+
+  mapSvg.querySelectorAll(".map-label").forEach((el) => {
+    const pn = el.dataset.prov;
+    const zid = el.dataset.zone;
+    const isProvMatch = mapState.activeProv === pn;
+    const isZoneMatch = !mapState.activeProv && mapState.activeZone === zid;
+    el.classList.toggle("is-active", isProvMatch);
+    el.classList.toggle("is-dim", hasFilter && !isProvMatch && !isZoneMatch);
+  });
+
+  // Update zone description banner
+  if (mapState.activeZone && !mapState.activeProv) {
+    const z = zoneById.get(mapState.activeZone);
+    if (z) {
+      mapZoneBanner.hidden = false;
+      mapZoneBanner.innerHTML = "<b>" + escapeHTML(z.name) + "</b>" + escapeHTML(z.desc);
+    }
+  } else {
+    mapZoneBanner.hidden = true;
+  }
+
+  // Update right drawer
+  let list = pool;
+  if (mapState.activeProv) {
+    const pv = provByName.get(mapState.activeProv);
+    const z = pv ? zoneById.get(pv.zone) : null;
+    list = pool.filter((h) => h.origin.provinces.includes(mapState.activeProv));
+    $("map-drawer-kicker").textContent = (z ? z.name + " · " : "") + "省级产区";
+    $("map-drawer-title").textContent = (pv ? pv.fullName : mapState.activeProv) + "（" + list.length + " 味）";
+    $("map-drawer-desc").textContent = z ? z.desc : "该省主产与道地药材名录，点击任意药材查看详细标本卡片。";
+    mapResetSelBtn.hidden = false;
+  } else if (mapState.activeZone) {
+    const z = zoneById.get(mapState.activeZone);
+    list = pool.filter((h) => h.origin.zones.includes(mapState.activeZone));
+    $("map-drawer-kicker").textContent = "传统道地大区";
+    $("map-drawer-title").textContent = (z ? z.name : "") + "（" + list.length + " 味）";
+    $("map-drawer-desc").textContent = z ? ("涵盖：" + z.provinces.join("、") + "。" + z.desc) : "";
+    mapResetSelBtn.hidden = false;
+  } else {
+    $("map-drawer-kicker").textContent = "全国总览";
+    $("map-drawer-title").textContent = "权威产区药材（" + list.length + " 味）";
+    $("map-drawer-desc").textContent = "点击地图任意省份或上方传统道地大区，高亮对应产区并查阅收录药材。";
+    mapResetSelBtn.hidden = true;
+  }
+
+  const q = mapState.query.trim().toLowerCase();
+  if (q) {
+    list = list.filter((h) =>
+      h.name.toLowerCase().includes(q) ||
+      (h.origin.daodi || "").toLowerCase().includes(q) ||
+      (h.effect || "").toLowerCase().includes(q) ||
+      h.origin.provinces.some((pn) => pn.includes(q))
+    );
+  }
+
+  // Sort: official plan herbs first, then by name
+  list = list.slice().sort((a, b) => Number(b.origin.official) - Number(a.origin.official) || a.name.localeCompare(b.name, "zh-Hans-CN"));
+
+  if (!list.length) {
+    mapHerbList.innerHTML = '<div class="map-empty">当前筛选条件下暂无匹配药材，可尝试清空搜索词。</div>';
+    return;
+  }
+
+  mapHerbList.innerHTML = list.map((h) =>
+    '<button class="map-herb-card" type="button" data-map-herb="' + escapeHTML(h.id) + '">' +
+      '<span class="map-herb-thumb"><img src="' + materialSrc(h) + '" alt="" loading="lazy" draggable="false"></span>' +
+      '<span class="map-herb-meta">' +
+        '<span class="map-herb-top"><b>' + escapeHTML(h.name) + "</b>" +
+
+        "</span>" +
+        '<span class="map-herb-daodi">' + escapeHTML(h.origin.daodi || h.origin.provinces.join("·")) + "</span>" +
+        '<span class="map-herb-eff">' + escapeHTML(h.effect || "") + "</span>" +
+      "</span>" +
+    "</button>"
+  ).join("");
+}
+
+function openMapDialog(opts = {}) {
+  if (!mapDialog || !MAP_DATA) return;
+  buildChinaMapSvg();
+  if (opts.prov) {
+    mapState.activeProv = opts.prov;
+    const pv = provByName.get(opts.prov);
+    mapState.activeZone = pv ? pv.zone : null;
+  } else if (opts.zone !== undefined) {
+    mapState.activeZone = opts.zone;
+    mapState.activeProv = null;
+  }
+  mapDialog.classList.remove("is-closing");
+  mapDialog.showModal();
+  renderMapAll();
+}
+
+$("open-map")?.addEventListener("click", () => openMapDialog());
+$("hero-open-map")?.addEventListener("click", () => openMapDialog());
+mapDialog?.querySelector(".close")?.addEventListener("click", () => closeSheet(mapDialog));
+mapDialog?.addEventListener("cancel", (e) => { e.preventDefault(); closeSheet(mapDialog); });
+mapDialog?.addEventListener("click", (e) => { if (e.target === mapDialog) closeSheet(mapDialog); });
+
+$("map-mode")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-mode]");
+  if (!btn) return;
+  mapState.mode = btn.dataset.mode;
+  $("map-mode").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  renderMapAll();
+});
+
+mapOfficialCb?.addEventListener("change", () => {
+  mapState.officialOnly = mapOfficialCb.checked;
+  renderMapAll();
+});
+
+mapZoneBar?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-zone]");
+  if (!btn) return;
+  const zid = btn.dataset.zone || null;
+  mapState.activeProv = null;
+  mapState.activeZone = mapState.activeZone === zid ? null : zid;
+  renderMapAll();
+});
+
+mapResetSelBtn?.addEventListener("click", () => {
+  mapState.activeProv = null;
+  mapState.activeZone = null;
+  renderMapAll();
+});
+
+mapSearchInput?.addEventListener("input", () => {
+  mapState.query = mapSearchInput.value;
+  renderMapAll();
+});
+
+mapHerbList?.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-map-herb]");
+  if (!btn) return;
+  const id = btn.dataset.mapHerb;
+  await closeSheet(mapDialog);
+  location.hash = "herb/" + id;
+});
+
+// Province hover tooltip & click selection
+mapSvg?.addEventListener("pointermove", (e) => {
+  const provEl = e.target.closest(".map-prov");
+  if (!provEl) { mapTooltip.hidden = true; return; }
+  const pn = provEl.dataset.prov;
+  const pv = provByName.get(pn);
+  const z = pv ? zoneById.get(pv.zone) : null;
+  const cnt = provEl.dataset.cnt || "0";
+  const off = provEl.dataset.off || "0";
+  const samples = provEl.dataset.samples || "";
+  mapTooltip.innerHTML =
+    '<div class="map-tt-head"><b>' + escapeHTML(pv ? pv.fullName : pn) + "</b>" +
+    (z ? '<span class="map-tt-zone" style="background:' + z.color + '">' + escapeHTML(z.name) + "</span>" : "") + "</div>" +
+    '<div class="map-tt-stat">收录药材 <strong>' + cnt + "</strong> 味</div>" +
+    (samples ? '<div class="map-tt-herbs">代表：' + escapeHTML(samples) + " 等</div>" : "");
+  mapTooltip.hidden = false;
+  const wr = $("map-canvas-wrap").getBoundingClientRect();
+  let x = e.clientX - wr.left + 16;
+  let y = e.clientY - wr.top - 12;
+  const tw = mapTooltip.offsetWidth || 180;
+  const th = mapTooltip.offsetHeight || 72;
+  if (x + tw > wr.width - 10) x = e.clientX - wr.left - tw - 14;
+  if (y + th > wr.height - 10) y = wr.height - th - 10;
+  mapTooltip.style.left = Math.max(8, x) + "px";
+  mapTooltip.style.top = Math.max(8, y) + "px";
+});
+mapSvg?.addEventListener("pointerleave", () => { mapTooltip.hidden = true; });
+mapSvg?.addEventListener("click", (e) => {
+  const provEl = e.target.closest(".map-prov");
+  if (!provEl) return;
+  const pn = provEl.dataset.prov;
+  if (mapState.activeProv === pn) {
+    mapState.activeProv = null;
+  } else {
+    mapState.activeProv = pn;
+    mapState.activeZone = provEl.dataset.zone || null;
+  }
+  renderMapAll();
+});
+mapSvg?.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const provEl = e.target.closest(".map-prov");
+  if (!provEl) return;
+  e.preventDefault();
+  provEl.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+});
+
+// Re-render map colors if user toggles day/night theme
+$("theme-toggle")?.addEventListener("click", () => {
+  if (mapDialog?.open) setTimeout(renderMapAll, 30);
+});
 
 /* =========================================================
    Boot

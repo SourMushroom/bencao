@@ -17,10 +17,11 @@
     })();
   </script>
   <link rel="icon" href="assets/bencao-bamboo-roll-favicon.png" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="styles.css?v=20261201-r4">
-  <script defer src="herbs.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261208-map">
+  <script defer src="herbs.js?v=20261208-map"></script>
   <script defer src="formulas.js?v=20261201-r1"></script>
-  <script defer src="app.js?v=20261201-r2"></script>
+  <script defer src="china-map-data.js?v=20261208-map"></script>
+  <script defer src="app.js?v=20261208-map"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,6 +42,7 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13.5 6.5 6.5h11l2.5 7v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 13.5h5l1.5 2h3l1.5-2h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5.2" cy="6.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.8" cy="7.5" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6.5" cy="18.2" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18.2" cy="17.8" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7.8 9.8 10.3M17 8.8 14.2 10.7M8.1 16.7 10.4 14M16.5 16.4 14 13.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20V6.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="1.6"/></symbol>
     </defs>
   </svg>
 
@@ -60,6 +62,7 @@
         <a href="#collection" id="saved">收藏<span class="nav-count" id="nav-count">0</span></a>
       </nav>
       <div class="top-actions">
+        <button class="icon-btn" id="open-map" type="button" aria-label="道地舆图" title="中国道地药材舆图"><svg><use href="#i-map"/></svg><span class="icon-btn-label">舆图</span></button>
         <button class="icon-btn" id="open-bench" type="button" aria-label="抓药案" title="互动抓药案"><svg><use href="#i-tray"/></svg><span class="icon-btn-label">抓药</span></button>
         <button class="icon-btn" id="open-quiz" type="button" aria-label="识药小测" title="识药小测"><svg><use href="#i-quiz"/></svg><span class="icon-btn-label">识药</span></button>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换夜读模式" title="切换日间 / 夜读"><svg class="i-moon"><use href="#i-moon"/></svg><svg class="i-sun"><use href="#i-sun"/></svg></button>
@@ -76,6 +79,7 @@
         <p class="hero-lead">识一味药材，藏一页草木。查阅常见中药材与基原植物的插图、传统功效和入药部位。</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#catalog">开始浏览<svg><use href="#i-right"/></svg></a>
+          <button class="btn btn-ghost" id="hero-open-map" type="button"><svg><use href="#i-map"/></svg>道地舆图</button>
           <button class="btn btn-ghost" id="hero-open-graph" type="button"><svg><use href="#i-graph"/></svg>经方星图</button>
         </div>
         <dl class="hero-stats">
@@ -247,6 +251,7 @@
               <div><dt id="detail-part-label">入药部位</dt><dd id="detail-part"></dd></div>
               <div id="detail-plant-row"><dt>基原植物</dt><dd id="detail-plant"></dd></div>
               <div id="detail-alias-row"><dt>别名</dt><dd id="detail-aliases"></dd></div>
+              <div id="detail-origin-row" hidden><dt>道地产区</dt><dd id="detail-origin"></dd></div>
             </dl>
             <div class="detail-actions">
               <button class="btn btn-primary save-btn" id="detail-save" type="button" aria-pressed="false"><svg><use href="#i-bookmark"/></svg><span>收藏标本</span></button>
@@ -425,6 +430,56 @@
           <span><i class="lg-formula"></i>官方经方</span>
           <span class="gf-stats" id="graph-stats"></span>
         </div>
+      </div>
+    </div>
+  </dialog>
+
+
+
+  <dialog id="map-dialog" class="sheet map-sheet" aria-labelledby="map-title">
+    <div class="sheet-shell map-shell">
+      <header class="sheet-bar map-bar">
+        <div class="map-bar-left">
+          <span class="map-seal" aria-hidden="true">舆</span>
+          <div>
+            <h2 id="map-title">本草道地舆图</h2>
+            <p class="map-sub" id="map-sub">34 省级行政区 · 权威道地与主产分布</p>
+          </div>
+        </div>
+        <div class="map-bar-controls">
+          <button class="icon-btn sm close" type="button" aria-label="关闭道地舆图"><svg><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+
+      <div class="map-zone-bar" id="map-zone-bar" role="tablist" aria-label="传统道地药材产区分类"></div>
+
+      <div class="map-body">
+        <div class="map-canvas-wrap" id="map-canvas-wrap">
+          <div class="map-compass" aria-hidden="true">
+            <span class="mc-n">北</span>
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/><path d="M18 4 21 18 18 32 15 18Z" fill="currentColor" opacity=".2"/><path d="M18 4 21 18 15 18Z" fill="currentColor"/></svg>
+          </div>
+          <div class="map-zone-banner" id="map-zone-banner" hidden></div>
+          <svg class="map-svg" id="map-svg" viewBox="0 0 960 740" role="img" aria-label="中国道地药材分布地图"></svg>
+          <div class="map-tooltip" id="map-tooltip" hidden></div>
+          <p class="map-source-note">资料依据：农业农村部·国家药监局·国家中医药管理局《全国道地药材生产基地建设规划（2018—2025年）》、中华中医药学会《道地药材标准》、《中华本草》。</p>
+        </div>
+
+        <aside class="map-drawer" aria-label="产区药材列表">
+          <div class="map-drawer-head">
+            <div>
+              <span class="map-drawer-kicker" id="map-drawer-kicker">全国总览</span>
+              <h3 id="map-drawer-title">全部权威产区药材</h3>
+            </div>
+            <button class="btn-link" id="map-reset-sel" type="button" hidden>返回全国</button>
+          </div>
+          <p class="map-drawer-desc" id="map-drawer-desc">点击地图任意省份或上方传统道地大区，高亮对应产区并查阅收录药材。</p>
+          <div class="map-drawer-search">
+            <svg><use href="#i-search"/></svg>
+            <input type="search" id="map-search" placeholder="在本区药材中搜索药名、道地名或功效…" autocomplete="off">
+          </div>
+          <div class="map-herb-list" id="map-herb-list"></div>
+        </aside>
       </div>
     </div>
   </dialog>
